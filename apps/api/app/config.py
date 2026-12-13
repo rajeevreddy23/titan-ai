@@ -49,6 +49,13 @@ class Settings(BaseSettings):
     # Secret used to encrypt integration credentials (Fernet key, base64).
     encryption_key: str = ""
 
+    # Public URL of this API (OAuth redirect URIs point here).
+    public_api_url: str = "http://localhost:8000"
+    # OAuth apps for integrations that require OAuth (Google Drive, Gmail).
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    shopify_api_version: str = "2026-10"
+
     # Web push (VAPID). Optional.
     vapid_public_key: str = ""
     vapid_private_key: str = ""
