@@ -6,6 +6,7 @@ import { Card, CardHeader } from "@/components/ui/card";
 import { AgentAvatar, ProgressBar, StatusBadge } from "@/components/titan/status";
 import { ApprovalButtons } from "@/components/titan/approval-buttons";
 import { Markdown } from "@/components/titan/markdown";
+import { ReadAloud } from "@/components/titan/read-aloud";
 import { apiOrNotFound } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { getOrg } from "@/lib/org";
@@ -169,7 +170,10 @@ export default async function ObjectivePage({ params }: PageProps<"/o/[slug]/com
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           <Card>
-            <CardHeader title="Final deliverable" />
+            <CardHeader
+              title="Final deliverable"
+              action={o.status === "completed" && o.output_text ? <ReadAloud text={o.output_text} /> : null}
+            />
             <div className="px-5 py-4">
               {o.status === "completed" && o.output_text ? (
                 <Markdown text={o.output_text} />

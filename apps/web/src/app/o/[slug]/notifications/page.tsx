@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/titan/status";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { relativeTime, type Notification } from "@/lib/titan";
+import { PushSettings } from "@/components/pwa/push-settings";
 import { MarkAllRead } from "./mark-read";
 
 export const metadata: Metadata = { title: "Notifications" };
@@ -23,6 +24,9 @@ export default async function NotificationsPage({ params }: PageProps<"/o/[slug]
         description="Completed objectives, failures and approval requests."
         actions={data.unread > 0 ? <MarkAllRead slug={slug} /> : null}
       />
+      <Card className="mb-6 px-5 py-4">
+        <PushSettings />
+      </Card>
       <Card>
         {data.items.length === 0 ? (
           <EmptyState icon={Bell} title="You're all caught up" />

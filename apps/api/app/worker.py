@@ -45,6 +45,10 @@ async def dispatch(pool: asyncpg.Pool, kind: str, payload: dict[str, Any]) -> No
         from app.knowledge import ingest
 
         await ingest.ingest_source(pool, payload["source_id"])
+    elif kind == "send_push":
+        from app import push
+
+        await push.send_push(pool, payload)
     else:
         raise ValueError(f"Unknown job kind {kind}")
 
