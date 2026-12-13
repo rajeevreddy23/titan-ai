@@ -25,6 +25,39 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 120
     invitation_ttl_days: int = 7
 
+    # AI providers. Without any key, TITAN runs the offline demo model and
+    # labels every output as a placeholder.
+    anthropic_api_key: str = ""
+    gemini_api_key: str = ""
+    default_model: str = "claude-opus-5-5"
+
+    # Orchestration guard rails.
+    max_plan_tasks: int = 10
+    max_revision_rounds: int = 1
+    worker_concurrency: int = 4
+    worker_poll_seconds: float = 1.0
+    job_max_attempts: int = 3
+    # Run the worker inside the API process (simple single-service deploys).
+    run_embedded_worker: bool = False
+
+    # File storage: "database" (default, for development) or "supabase".
+    storage_backend: str = "database"
+    supabase_service_role_key: str = ""
+    storage_bucket: str = "titan-files"
+    max_upload_mb: int = 25
+
+    # Secret used to encrypt integration credentials (Fernet key, base64).
+    encryption_key: str = ""
+
+    # Web push (VAPID). Optional.
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "mailto:admin@example.com"
+
+    @property
+    def has_model_keys(self) -> bool:
+        return bool(self.anthropic_api_key or self.gemini_api_key)
+
 
 @lru_cache
 def get_settings() -> Settings:

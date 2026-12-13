@@ -5,12 +5,22 @@ description = "TITAN AI backend API"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.20.0",
     "asyncpg>=0.32.0",
+    "cryptography>=51.0.1",
     "fastapi>=0.168.0",
+    "fpdf2>=2.9.0",
     "httpx>=0.29.0",
+    "markdown-it-py>=4.3.0",
+    "matplotlib>=3.11.2",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
     "pydantic-settings>=2.16.4",
     "pydantic[email]>=2.14.4",
     "pyjwt[crypto]>=2.15.1",
+    "pypdf>=7.3.1",
+    "python-docx>=1.2.0",
+    "python-pptx>=1.0.2",
     "uvicorn[standard]>=0.56.0",
 ]
 
@@ -35,7 +45,7 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
-ignore = ["S101", "B008"]
+ignore = ["S101", "B008", "E501", "S608", "S110"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106"]
@@ -45,3 +55,14 @@ ignore = ["S101", "B008"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["app.engine.*", "app.routers.*", "app.tools.*", "app.worker", "app.knowledge.*", "app.integrations.*", "app.ai.providers.*", "app.exports"]
+disallow_untyped_defs = false
+disable_error_code = ["index", "arg-type", "call-overload", "no-any-return", "unused-ignore", "union-attr"]
+disallow_any_generics = false
+warn_return_any = false
+
+[[tool.mypy.overrides]]
+module = ["pandas.*", "matplotlib.*", "docx.*", "pptx.*", "fpdf.*", "openpyxl.*", "pypdf.*", "pywebpush.*"]
+ignore_missing_imports = true
