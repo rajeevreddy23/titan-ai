@@ -1,7 +1,8 @@
 """Simple fixed-window rate limiting per client.
 
-In-process only, which is enough for a single API instance. It moves to Redis
-together with the background workers in Phase 4.
+In-process, so the limit applies per API instance. That is enough for the
+single-instance deployment in render.yaml; with several instances, put a
+shared limiter (for example at the load balancer) in front.
 """
 
 import time

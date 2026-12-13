@@ -46,23 +46,29 @@ Every change made through the API writes an `audit_logs` row in the same transac
 with actor, action, target, metadata, IP and user agent. Only admins can read it and
 only the backend can write it.
 
-## Security notes (Phase 1)
+## Execution engine
 
-- JWT signature, audience and expiry are verified on every API request.
-- Rate limiting per token or IP (in-process for now; moves to Redis in Phase 4).
-- Input validation with Pydantic; slugs, names and emails are constrained in both the
-  API and the database.
-- Security headers on all web responses; open-redirect protection on `next` parameters.
+- Jobs live in a Postgres `jobs` table and are claimed with `FOR UPDATE SKIP LOCKED`
+  by the worker (`python -m app.worker`, or embedded in the API). This replaces Celery
+  and Redis with one less service to run, with retries and stale-lock recovery.
+- An objective is a root task; Commander's plan becomes child tasks plus
+  `task_dependencies`. Ready tasks run in parallel, QA verifies, Commander synthesizes.
+- Sibling completions lock the root with `FOR NO KEY UPDATE` (a plain `FOR UPDATE`
+  deadlocks with the key-share locks taken by log inserts).
+- Workflow runs reuse the same tables: the run is a root task and each node is a task,
+  so workflows appear in Command Center with the same live log and approvals.
 
-## Roadmap
+See [security.md](security.md) for the security model.
 
-1. **Product foundation** (this phase): auth, organizations, roles, invitations, plans, audit, dashboard shell.
-2. **AI infrastructure:** model-provider abstraction (Claude primary, Gemini alternative), structured outputs, tool calling, token and cost tracking.
-3. **Agent architecture:** agent registry, department templates, custom employee studio, permissions.
-4. **Task execution:** Commander planner, task DAGs, Celery on Redis, parallelism, retries, approvals, live activity over SSE, QA verification. First end-to-end demo.
-5. **Specialized departments.**
-6. **Workflow Studio.**
-7. **Knowledge and memory:** uploads, OCR, pgvector, scoped memory.
-8. **Mobile and voice:** PWA, speech, camera capture, push.
-9. **Integrations:** framework, then GitHub, Google, Slack, Shopify, REST.
-10. **Production:** security audit, tests, monitoring, deployment, docs.
+## Roadmap (all phases shipped)
+
+1. Product foundation: auth, organizations, roles, invitations, plans, audit, dashboard shell.
+2. AI infrastructure: provider abstraction (Claude primary, Gemini alternative), tool calling, usage and cost tracking.
+3. Agent architecture: registry, department templates, employee studio, permissions.
+4. Task execution: Commander planner, task graphs, Postgres job queue, parallelism, retries, approvals, live activity over SSE, QA verification.
+5. Specialized departments: 20 prebuilt employees across 8 departments.
+6. Workflow Studio.
+7. Knowledge and memory: uploads, OCR, pgvector, scoped memory.
+8. Mobile and voice: PWA, speech in and out, camera capture, push.
+9. Integrations: framework, GitHub, Google Drive, Gmail, Slack, Shopify, Notion, REST.
+10. Production: security hardening, Admin Center, tests, deployment and docs.
