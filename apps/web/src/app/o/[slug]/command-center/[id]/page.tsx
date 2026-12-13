@@ -56,8 +56,8 @@ export default async function ObjectivePage({ params }: PageProps<"/o/[slug]/com
   ]);
   const role = org.organization.role;
   const active = !TERMINAL_STATUSES.includes(o.status);
-  const steps = o.tasks.filter((t) => t.kind === "step");
-  const review = o.tasks.filter((t) => t.kind !== "step");
+  const steps = o.tasks.filter((t) => t.kind === "step" || t.kind === "workflow_node");
+  const review = o.tasks.filter((t) => t.kind === "verification" || t.kind === "synthesis");
   const finished = o.tasks.filter((t) => TERMINAL_STATUSES.includes(t.status)).length;
   const pending = o.approvals.filter((a) => a.status === "pending");
 

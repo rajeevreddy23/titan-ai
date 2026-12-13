@@ -13,6 +13,11 @@ async def on_task_finished(conn: Connection, task_id: str) -> None:
     if task is None or task["root"] is None:
         return
     org, root = task["org"], task["root"]
+    # Serialize completions within one objective: parallel tasks finishing at the same
+    # moment would otherwise each miss the other's uncommitted status and stall the graph.
+    # NO KEY UPDATE, not UPDATE: log inserts in this transaction already hold KEY SHARE on
+    # the root through their foreign key, and FOR UPDATE would deadlock against a sibling.
+    await conn.execute("select 1 from public.tasks where id = $1::uuid for no key update", root)
 
     if task["run"]:
         from app.engine import workflows  # workflow runs have their own successor logic
