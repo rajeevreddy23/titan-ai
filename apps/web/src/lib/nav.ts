@@ -210,7 +210,7 @@ export const NAV: NavSection[] = [
 export const NAV_GROUPS = ["Workspace", "Workforce", "Operations", "Organization"] as const;
 
 /** Highest development phase that has shipped. Sections up to it are live. */
-export const RELEASED_PHASE = 6;
+export const RELEASED_PHASE = 7;
 
 export function isLive(section: NavSection) {
   return section.phase <= RELEASED_PHASE;

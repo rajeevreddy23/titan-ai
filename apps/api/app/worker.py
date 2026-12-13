@@ -41,6 +41,10 @@ async def dispatch(pool: asyncpg.Pool, kind: str, payload: dict[str, Any]) -> No
         await workflows.run_node(pool, payload["task_id"])
     elif kind == "schedule_tick":
         await workflows.schedule_tick(pool)
+    elif kind == "ingest_source":
+        from app.knowledge import ingest
+
+        await ingest.ingest_source(pool, payload["source_id"])
     else:
         raise ValueError(f"Unknown job kind {kind}")
 
