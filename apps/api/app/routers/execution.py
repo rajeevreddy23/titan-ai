@@ -389,16 +389,21 @@ async def decide(
         if row is None:
             raise HTTPException(409, "This request was already decided or no longer exists")
         remaining = await conn.fetchval(
-            "select count(*) from public.approval_requests where execution_id = $1::uuid and status = 'pending'",
+            """select count(*) from public.approval_requests where status = 'pending'
+               and (execution_id = $1::uuid or ($1::uuid is null and task_id = $2::uuid))""",
             row["execution_id"],
+            row["task_id"],
         )
         if remaining == 0:
             await conn.execute(
                 "update public.tasks set status = 'assigned' where id = $1::uuid and status = 'waiting_for_approval'",
                 row["task_id"],
             )
+            # Deterministic workflow nodes (approval gates, API calls) resume in the workflow engine;
+            # agent tasks resume their paused tool loop.
+            job = "workflow_node" if row["execution_id"] is None else "resume_task"
             async with system_role(conn):
-                await enqueue(conn, "resume_task", {"task_id": row["task_id"]}, org.id)
+                await enqueue(conn, job, {"task_id": row["task_id"]}, org.id)
         await audit.record(
             conn,
             actor_id=user.id,

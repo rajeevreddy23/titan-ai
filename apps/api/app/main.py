@@ -9,7 +9,7 @@ from app import errors
 from app.config import get_settings
 from app.db import close_pool, open_pool
 from app.ratelimit import RateLimitMiddleware
-from app.routers import execution, health, me, organizations, plans, workforce
+from app.routers import execution, health, me, organizations, plans, workflows, workforce
 
 
 @asynccontextmanager
@@ -45,7 +45,7 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     errors.install(app)
-    for module in (health, me, plans, organizations, workforce, execution):
+    for module in (health, me, plans, organizations, workforce, execution, workflows):
         app.include_router(module.router)
     return app
 
