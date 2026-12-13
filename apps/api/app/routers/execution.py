@@ -232,7 +232,7 @@ async def get_objective(slug: str, root_id: str, user: CurrentUserDep) -> dict[s
         **dict(root),
         "plan": (plan or {}).get("plan") if isinstance(plan, dict) else None,
         "model": (plan or {}).get("model") if isinstance(plan, dict) else None,
-        "final": jsonish(dict(root).get("output_text")),
+        "model_id": (plan or {}).get("model_id") if isinstance(plan, dict) else None,
         "tasks": [row_dict(t, ("output",)) for t in tasks],
         "files": [dict(f) for f in files],
         "approvals": [row_dict(a, ("tool_input",)) for a in approvals],

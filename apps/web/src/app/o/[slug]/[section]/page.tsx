@@ -4,7 +4,7 @@ import { CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
-import { findSection } from "@/lib/nav";
+import { findSection, isLive } from "@/lib/nav";
 
 export async function generateMetadata({ params }: PageProps<"/o/[slug]/[section]">): Promise<Metadata> {
   const { section } = await params;
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/o/[slug]/[section
 export default async function UpcomingSection({ params }: PageProps<"/o/[slug]/[section]">) {
   const { section: slug } = await params;
   const section = findSection(slug);
-  if (!section || section.phase === 1) notFound();
+  if (!section || isLive(section)) notFound();
   const Icon = section.icon;
 
   return (

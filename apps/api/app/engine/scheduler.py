@@ -108,7 +108,7 @@ async def _check_root(conn: Connection, org: str, root: str) -> None:
             kind="objective",
             title="An objective failed",
             body=summary[:500],
-            link=f"/tasks/{root}",
+            link=f"/command-center/{root}",
         )
         return
     state = await conn.fetchrow(
@@ -125,15 +125,15 @@ async def _check_root(conn: Connection, org: str, root: str) -> None:
 
 
 async def _complete_root(conn: Connection, org: str, root: str, synthesis_id: str) -> None:
-    row = await conn.fetchrow(
-        "select output, output_text from public.tasks where id = $1::uuid", synthesis_id
-    )
+    # Keep the plan stored on the objective and add the synthesis result next to it.
     await conn.execute(
-        """update public.tasks set status = 'completed', completed_at = now(), output = $2, output_text = $3
-           where id = $1::uuid and status not in ('cancelled', 'failed')""",
+        """update public.tasks r set status = 'completed', completed_at = now(),
+                  output = coalesce(r.output, '{}'::jsonb) || jsonb_build_object('result', s.output),
+                  output_text = s.output_text
+           from public.tasks s
+           where r.id = $1::uuid and s.id = $2::uuid and r.status not in ('cancelled', 'failed')""",
         root,
-        row["output"] if row else None,
-        row["output_text"] if row else None,
+        synthesis_id,
     )
     title = await conn.fetchval("select title from public.tasks where id = $1::uuid", root)
     await log(
@@ -150,5 +150,5 @@ async def _complete_root(conn: Connection, org: str, root: str, synthesis_id: st
         kind="objective",
         title=f"Completed: {title}",
         body="Your AI workforce finished this objective.",
-        link=f"/tasks/{root}",
+        link=f"/command-center/{root}",
     )

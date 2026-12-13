@@ -196,7 +196,7 @@ async def send_notification(ctx: ToolContext, args: dict[str, Any]) -> str:
             ctx.organization_id,
             f"{ctx.agent_name}: {str(args['title'])[:120]}",
             str(args.get("body", ""))[:2000],
-            f"/tasks/{ctx.root_task_id or ctx.task_id}",
+            f"/command-center/{ctx.root_task_id or ctx.task_id}",
         )
     return "Notification posted to the organization."
 

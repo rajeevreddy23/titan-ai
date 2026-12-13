@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
-import { NAV, NAV_GROUPS } from "@/lib/nav";
+import { NAV, NAV_GROUPS, isLive } from "@/lib/nav";
 import { cn } from "@/lib/cn";
 import type { OrgSummary, Profile } from "@/lib/types";
 import { OrgSwitcher } from "./org-switcher";
@@ -73,7 +73,7 @@ export function AppShell({ profile, orgs, current, children }: Props) {
                         ) : null}
                         <Icon className={cn("size-4 shrink-0", active ? "text-accent" : "text-subtle group-hover:text-muted")} />
                         <span className="truncate">{item.label}</span>
-                        {item.phase > 1 ? (
+                        {!isLive(item) ? (
                           <span className="ml-auto text-[10px] font-medium text-subtle">Soon</span>
                         ) : null}
                       </Link>
