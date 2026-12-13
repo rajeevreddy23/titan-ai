@@ -17,7 +17,7 @@ the parallel execution, the approvals and the verified deliverables.
 | **Knowledge Center** | PDF, Word, Excel, CSV, HTML, text, web pages and photos (OCR). pgvector semantic search with Gemini embeddings, keyword search otherwise. Organization, project, employee and personal scopes, plus agent memory. |
 | **Integrations** | GitHub, Slack, Notion, Shopify, Google Drive, Gmail (OAuth) and any REST API. Credentials are encrypted, every call is logged with its real result. |
 | **Mobile** | Installable PWA, web push notifications, offline page, voice input and read-aloud, camera capture. |
-| **Business** | Roles (owner, admin, manager, employee, viewer, plus platform super admin), configurable plans and limits, usage analytics with estimated costs, audit log, Admin Center. |
+| **Business** | Roles (owner, admin, manager, employee, viewer, plus platform super admin), configurable plans and limits with Stripe subscriptions (Checkout, customer portal, webhooks), usage analytics with estimated costs, audit log, Admin Center. |
 
 Models: Claude (`claude-opus-5-5` by default) is primary, Gemini is the alternative.
 Without API keys everything runs on a clearly labelled offline demo model.

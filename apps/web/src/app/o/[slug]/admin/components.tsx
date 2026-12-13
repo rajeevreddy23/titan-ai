@@ -14,6 +14,7 @@ export type AdminPlan = {
   limits: Record<string, number>;
   features: string[];
   is_active: boolean;
+  stripe_price_id: string | null;
 };
 
 const LIMIT_LABEL: Record<string, string> = {
@@ -50,9 +51,21 @@ export function PlanEditor({ slug, plan, keys }: { slug: string; plan: AdminPlan
           />
         </div>
       </div>
-      <div>
-        <Label htmlFor={id("description")}>Description</Label>
-        <Input id={id("description")} name="description" defaultValue={plan.description} maxLength={300} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <Label htmlFor={id("description")}>Description</Label>
+          <Input id={id("description")} name="description" defaultValue={plan.description} maxLength={300} />
+        </div>
+        <div>
+          <Label htmlFor={id("stripe_price_id")}>Stripe price ID</Label>
+          <Input
+            id={id("stripe_price_id")}
+            name="stripe_price_id"
+            defaultValue={plan.stripe_price_id ?? ""}
+            placeholder="price_… (empty = not sold online)"
+            pattern="price_[A-Za-z0-9]+"
+          />
+        </div>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {keys.map((k) => (

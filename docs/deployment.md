@@ -37,6 +37,7 @@ TITAN runs as three pieces: **Supabase** (Postgres with pgvector, Auth, Storage)
 | `ENCRYPTION_KEY` | for integrations | Fernet key. Changing it makes stored credentials unreadable (reconnect them) |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | optional | Google Drive and Gmail. OAuth client type "Web application" with the callback above as an authorized redirect URI |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` | optional | Web push |
+| `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | optional | Online payments (see below) |
 
 Generate keys with the commands in `apps/api/.env.example`.
 
@@ -62,7 +63,22 @@ With `ENVIRONMENT=production` the API refuses to start without `SUPABASE_URL` an
 3. Deploy, then put the Vercel URL into `PUBLIC_WEB_URL` and `CORS_ORIGINS` on Render
    and into Supabase Auth's URL configuration.
 
-## 4. After the first deploy
+## 4. Stripe (online payments, optional)
+
+1. In Stripe, create a Product for each paid plan (Pro, Business) with a **recurring monthly Price**.
+2. Developers > Webhooks: add the endpoint `<PUBLIC_API_URL>/billing/webhook` with the events
+   `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`
+   and `customer.subscription.deleted`. Copy its signing secret.
+3. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` on Render.
+4. Settings > Billing > Customer portal: enable it, and allow plan switching between your plan prices.
+5. In TITAN's Admin Center, paste each plan's Stripe price id (`price_…`).
+
+Owners and admins then see "Upgrade" buttons on the Billing page. Checkout and the portal
+are hosted by Stripe, so card data never touches TITAN. The plan changes only when Stripe's
+signed webhook arrives; events are processed once, and a cancelled subscription returns the
+organization to the Free plan.
+
+## 5. After the first deploy
 
 - Sign up, create an organization, open Command Center and run an objective.
 - Admin Center (super admins): adjust plans and limits; they apply immediately.

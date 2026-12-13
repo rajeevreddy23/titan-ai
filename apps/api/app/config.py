@@ -56,6 +56,10 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     shopify_api_version: str = "2026-10"
 
+    # Stripe billing (optional). Plans are sold through Stripe Checkout when set.
+    stripe_secret_key: str = ""
+    stripe_webhook_secret: str = ""
+
     # Web push (VAPID). Optional.
     vapid_public_key: str = ""
     vapid_private_key: str = ""

@@ -4266,6 +4266,167 @@
      }
     }
    }
+  },
+  "/organizations/{slug}/billing": {
+   "get": {
+    "tags": [
+     "billing"
+    ],
+    "summary": "Billing Overview",
+    "operationId": "billing_overview_organizations__slug__billing_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Billing Overview Organizations  Slug  Billing Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/organizations/{slug}/billing/checkout": {
+   "post": {
+    "tags": [
+     "billing"
+    ],
+    "summary": "Checkout",
+    "operationId": "checkout_organizations__slug__billing_checkout_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckoutIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Checkout Organizations  Slug  Billing Checkout Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/organizations/{slug}/billing/portal": {
+   "post": {
+    "tags": [
+     "billing"
+    ],
+    "summary": "Portal",
+    "operationId": "portal_organizations__slug__billing_portal_post",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Slug"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Portal Organizations  Slug  Billing Portal Post"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -4528,6 +4689,19 @@
      "file"
     ],
     "title": "Body_upload_organizations__slug__knowledge_upload_post"
+   },
+   "CheckoutIn": {
+    "properties": {
+     "plan_id": {
+      "type": "string",
+      "title": "Plan Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "plan_id"
+    ],
+    "title": "CheckoutIn"
    },
    "ConnectIn": {
     "properties": {
@@ -5177,6 +5351,18 @@
       "type": "boolean",
       "title": "Is Active",
       "default": true
+     },
+     "stripe_price_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^price_[A-Za-z0-9]+$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stripe Price Id"
      }
     },
     "type": "object",

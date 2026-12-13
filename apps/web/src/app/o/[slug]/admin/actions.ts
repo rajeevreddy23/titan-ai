@@ -23,6 +23,7 @@ export async function savePlan(slug: string, planId: string, keys: string[], _: 
       .map((f) => f.trim())
       .filter(Boolean),
     is_active: form.get("is_active") === "on",
+    stripe_price_id: String(form.get("stripe_price_id") ?? "").trim() || null,
   };
   if (body.price_monthly_cents !== null && (!Number.isFinite(body.price_monthly_cents) || body.price_monthly_cents < 0))
     return { ok: false, error: "Price must be a positive number, or empty for contact sales." };
