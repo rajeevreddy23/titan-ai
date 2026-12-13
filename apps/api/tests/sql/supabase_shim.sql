@@ -7,6 +7,7 @@ do $$ begin
 end $$;
 
 create schema if not exists extensions;
+grant usage on schema extensions to anon, authenticated;
 create schema if not exists auth;
 grant usage on schema auth to anon, authenticated;
 
