@@ -31,6 +31,7 @@ class PlanUpdate(BaseModel):
     limits: dict[str, int]
     features: list[str] = Field(default_factory=list, max_length=20)
     is_active: bool = True
+    stripe_price_id: str | None = Field(default=None, pattern=r"^price_[A-Za-z0-9]+$")
 
 
 class OrgPlanUpdate(BaseModel):
@@ -71,7 +72,8 @@ async def overview(user: CurrentUserDep) -> dict[str, Any]:
                 month,
             )
             plans = await conn.fetch(
-                """select id, name, description, price_monthly_cents, limits, features, is_active, sort_order
+                """select id, name, description, price_monthly_cents, limits, features, is_active, sort_order,
+                          stripe_price_id
                    from public.plans order by sort_order"""
             )
     return {
@@ -107,7 +109,7 @@ async def update_plan(
                 )
             updated = await conn.fetchval(
                 """update public.plans set name = $2, description = $3, price_monthly_cents = $4,
-                     limits = limits || $5::jsonb, features = $6::jsonb, is_active = $7
+                     limits = limits || $5::jsonb, features = $6::jsonb, is_active = $7, stripe_price_id = $8
                    where id = $1 returning id""",
                 plan_id,
                 body.name,
@@ -116,6 +118,7 @@ async def update_plan(
                 json.dumps(body.limits),
                 json.dumps(body.features),
                 body.is_active,
+                body.stripe_price_id,
             )
         if updated is None:
             raise HTTPException(status_code=404, detail="Plan not found")

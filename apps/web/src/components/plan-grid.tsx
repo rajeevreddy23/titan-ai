@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
@@ -12,9 +13,18 @@ const LIMIT_LABELS: Record<string, string> = {
   monthly_tasks: "Tasks / month",
   monthly_tokens: "Model tokens / month",
   knowledge_storage_mb: "Knowledge storage (MB)",
+  integrations: "Integrations",
 };
 
-export function PlanGrid({ plans, currentId }: { plans: Plan[]; currentId?: string }) {
+export function PlanGrid({
+  plans,
+  currentId,
+  action,
+}: {
+  plans: Plan[];
+  currentId?: string;
+  action?: (plan: Plan) => ReactNode;
+}) {
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {plans.map((plan) => {
@@ -45,6 +55,7 @@ export function PlanGrid({ plans, currentId }: { plans: Plan[]; currentId?: stri
                 </li>
               ))}
             </ul>
+            {action ? <div className="mt-auto pt-5">{action(plan)}</div> : null}
           </Card>
         );
       })}

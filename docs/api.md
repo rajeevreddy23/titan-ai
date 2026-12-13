@@ -14,7 +14,7 @@ configuration.
 | --- | --- |
 | Account | `GET/PATCH /me`, `GET /me/organizations` |
 | Organizations | `POST /organizations`, `GET/PATCH/DELETE /organizations/{slug}`, members, invitations, `POST /invitations/accept`, audit logs |
-| Plans | `GET /plans`; super admin: `GET /admin/overview`, `PUT /admin/plans/{id}`, `PUT /admin/organizations/{id}/plan` |
+| Plans and billing | `GET /plans`, `GET /organizations/{slug}/billing`, `POST …/billing/checkout`, `POST …/billing/portal`, `POST /billing/webhook` (Stripe); super admin: `GET /admin/overview`, `PUT /admin/plans/{id}`, `PUT /admin/organizations/{id}/plan` |
 | AI workforce | `GET /agent-templates`, `GET /models`, `GET /tools`, `/organizations/{slug}/agents` (list, create, hire, get, update, duplicate, delete), `POST /workforce/bootstrap` |
 | Execution | `/organizations/{slug}/objectives` (create, list, get, cancel, `GET …/events` SSE), `/tasks`, `/projects`, `/approvals` and `POST /approvals/{id}/decision`, `/activity`, `/notifications`, `/files`, `/analytics` |
 | Workflows | `GET /workflow-templates`, `/organizations/{slug}/workflows` (CRUD, from-template, duplicate, run) |

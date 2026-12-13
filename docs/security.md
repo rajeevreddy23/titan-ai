@@ -50,6 +50,13 @@ from mistakes by users, by AI employees and by the code itself.
   history with its real outcome.
 - Only admins and owners can connect or disconnect integrations.
 
+## Payments
+
+- Checkout and the customer portal are hosted by Stripe; card data never reaches TITAN.
+- Plans change only from Stripe webhooks whose `Stripe-Signature` (HMAC-SHA256, 5-minute
+  tolerance) verifies. Each event id is processed once (`billing_events`).
+- Only owners and admins can start checkout or open the portal.
+
 ## Web application
 
 - Security headers: `X-Content-Type-Options`, `X-Frame-Options: DENY`,

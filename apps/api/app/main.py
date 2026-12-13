@@ -11,6 +11,7 @@ from app.config import get_settings
 from app.db import close_pool, open_pool
 from app.ratelimit import RateLimitMiddleware
 from app.routers import admin as admin_router
+from app.routers import billing as billing_router
 from app.routers import execution, health, knowledge, me, organizations, plans, workflows, workforce
 from app.routers import integrations as integrations_router
 from app.routers import push as push_router
@@ -98,6 +99,7 @@ def create_app() -> FastAPI:
         push_router,
         integrations_router,
         admin_router,
+        billing_router,
     ):
         app.include_router(module.router)
     return app

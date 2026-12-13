@@ -30,6 +30,10 @@ envVarGroups:
         sync: false
       - key: VAPID_SUBJECT
         sync: false
+      - key: STRIPE_SECRET_KEY     # optional: online payments
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
       - key: GOOGLE_CLIENT_ID      # optional: Google Drive and Gmail integrations
         sync: false
       - key: GOOGLE_CLIENT_SECRET
