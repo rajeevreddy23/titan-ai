@@ -87,6 +87,8 @@ async def test_objective_runs_end_to_end_with_demo_model(client, make_user):
 
     detail = (await client.get(f"/organizations/{slug}/objectives/{root_id}", headers=owner.headers)).json()
     assert detail["status"] == "completed", detail
+    assert detail["plan"] and detail["plan"]["tasks"], "plan must survive objective completion"
+    assert detail["model_id"] == "titan-demo"
     kinds = [t["kind"] for t in detail["tasks"]]
     assert kinds.count("step") >= 2 and "verification" in kinds and "synthesis" in kinds
     assert all(t["status"] == "completed" for t in detail["tasks"])

@@ -220,7 +220,7 @@ async def plan_objective(pool: asyncpg.Pool, root_id: str) -> None:
             "update public.tasks set status = 'running', title = $2, output = $3::jsonb where id = $1::uuid",
             root_id,
             plan.title[:200],
-            json.dumps({"plan": plan.model_dump(), "model": model.label}),
+            json.dumps({"plan": plan.model_dump(), "model": model.label, "model_id": model.id}),
         )
         await log(
             conn,

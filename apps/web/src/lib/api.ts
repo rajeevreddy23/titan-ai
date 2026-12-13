@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-async function accessToken(): Promise<string | null> {
+export async function accessToken(): Promise<string | null> {
   const supabase = await createClient();
   // getClaims verifies the JWT signature; only then trust the session's token.
   const { data: claims } = await supabase.auth.getClaims();

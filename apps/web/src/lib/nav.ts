@@ -124,6 +124,15 @@ export const NAV: NavSection[] = [
     ],
   },
   {
+    slug: "approvals",
+    label: "Approvals",
+    icon: ShieldCheck,
+    group: "Operations",
+    phase: 4,
+    summary: "Decide on high-impact actions your AI employees want to take.",
+    capabilities: [],
+  },
+  {
     slug: "knowledge",
     label: "Knowledge Center",
     icon: BookOpen,
@@ -199,6 +208,13 @@ export const NAV: NavSection[] = [
 ];
 
 export const NAV_GROUPS = ["Workspace", "Workforce", "Operations", "Organization"] as const;
+
+/** Highest development phase that has shipped. Sections up to it are live. */
+export const RELEASED_PHASE = 4;
+
+export function isLive(section: NavSection) {
+  return section.phase <= RELEASED_PHASE;
+}
 
 export function findSection(slug: string) {
   return NAV.find((s) => s.slug === slug);
