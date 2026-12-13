@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -8,13 +9,22 @@ from app import errors
 from app.config import get_settings
 from app.db import close_pool, open_pool
 from app.ratelimit import RateLimitMiddleware
-from app.routers import health, me, organizations, plans
+from app.routers import execution, health, me, organizations, plans, workforce
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    await open_pool()
+    pool = await open_pool()
+    stop = asyncio.Event()
+    worker_task = None
+    if get_settings().run_embedded_worker:
+        from app.worker import run_forever
+
+        worker_task = asyncio.create_task(run_forever(pool, stop))
     yield
+    stop.set()
+    if worker_task:
+        await asyncio.wait([worker_task], timeout=10)
     await close_pool()
 
 
@@ -31,11 +41,11 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
     errors.install(app)
-    for module in (health, me, plans, organizations):
+    for module in (health, me, plans, organizations, workforce, execution):
         app.include_router(module.router)
     return app
 
