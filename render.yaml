@@ -1,0 +1,65 @@
+# Render Blueprint for the TITAN API and its background worker.
+# Secrets use `sync: false`: Render asks for their values when you create the
+# Blueprint, and they are never stored in this file.
+envVarGroups:
+  - name: titan-api-shared
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL          # Supabase pooler URI (Project Settings > Database)
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY        # optional: Gemini models and semantic search embeddings
+        sync: false
+      - key: ENCRYPTION_KEY        # Fernet key for integration credentials
+        sync: false
+      - key: PUBLIC_WEB_URL        # e.g. https://titan.example.com
+        sync: false
+      - key: PUBLIC_API_URL        # e.g. https://titan-api.onrender.com
+        sync: false
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: VAPID_PUBLIC_KEY      # optional: web push
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: GOOGLE_CLIENT_ID      # optional: Google Drive and Gmail integrations
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+
+services:
+  - type: web
+    name: titan-api
+    runtime: docker
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - fromGroup: titan-api-shared
+      - key: CORS_ORIGINS          # JSON list, e.g. ["https://titan.example.com"]
+        sync: false
+      - key: RUN_EMBEDDED_WORKER
+        value: "false"
+
+  - type: worker
+    name: titan-worker
+    runtime: docker
+    rootDir: apps/api
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: python -m app.worker
+    plan: starter
+    autoDeploy: true
+    envVars:
+      - fromGroup: titan-api-shared
