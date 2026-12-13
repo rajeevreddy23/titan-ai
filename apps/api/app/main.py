@@ -10,6 +10,7 @@ from app.config import get_settings
 from app.db import close_pool, open_pool
 from app.ratelimit import RateLimitMiddleware
 from app.routers import execution, health, knowledge, me, organizations, plans, workflows, workforce
+from app.routers import integrations as integrations_router
 from app.routers import push as push_router
 
 
@@ -46,7 +47,18 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     errors.install(app)
-    for module in (health, me, plans, organizations, workforce, execution, workflows, knowledge, push_router):
+    for module in (
+        health,
+        me,
+        plans,
+        organizations,
+        workforce,
+        execution,
+        workflows,
+        knowledge,
+        push_router,
+        integrations_router,
+    ):
         app.include_router(module.router)
     return app
 

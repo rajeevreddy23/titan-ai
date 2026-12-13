@@ -307,6 +307,6 @@ BUILTIN_TOOLS: list[Tool] = [
 
 def effective_access(tool: Tool, args: dict[str, Any]) -> str:
     """Some tools are riskier depending on their input."""
-    if tool.name == "http_request" and str(args.get("method", "GET")).upper() != "GET":
+    if tool.name in ("http_request", "rest_api_request") and str(args.get("method", "GET")).upper() != "GET":
         return "high_impact"
     return tool.access
